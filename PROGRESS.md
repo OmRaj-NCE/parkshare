@@ -1,27 +1,25 @@
 # ParkShare Progress
 
-## Part 1–10 — DONE
+## Part 1–11 — DONE
 
-## Part 11 — Design system — DONE
-- Created src/styles/tokens.css (colors, spacing, typography, radii, shadows)
-- Replaced src/app/globals.css with reset + token import + base styles
-- Created reusable components:
-  src/components/ui/Button.tsx + Button.module.css
-  src/components/ui/Input.tsx + Input.module.css
-  src/components/ui/Card.tsx + Card.module.css
-  src/components/ui/Badge.tsx + Badge.module.css
-  src/components/ui/Container.tsx + Container.module.css
-- Updated Navbar to use CSS Modules
-- Updated auth pages (login, register, forgot-password, reset-password)
-  to use Card, Input, Button
-- Updated customer, host, operator, admin placeholder dashboards
-  to use Container, Card, Badge
-- Tested: forms render in cards, focus rings visible, badges colored,
-  Navbar styled and responsive (wrapping on narrow screens)
+## Part 12 — Public website — DONE
+- Created src/app/(public)/layout.tsx with footer (PublicLayout.module.css)
+- Moved homepage to src/app/(public)/page.tsx (deleted src/app/page.tsx)
+- Homepage: hero, how it works steps, two-column driver/host sections, CTA
+- Created public pages:
+  /how-it-works, /for-businesses, /find-parking (placeholder),
+  /list-your-parking (placeholder), /about, /contact, /faq
+- Created legal draft pages:
+  /terms, /privacy, /refund-policy
+  - each has amber DRAFT banner
+  - each lists items requiring professional review
+- Shared legal CSS: src/styles/legal.module.css
+- Updated Navbar to include /for-businesses
+- Tested: all 11 public URLs load, Navbar and footer links work,
+  responsive grids collapse on narrow screens
 - Committed and pushed
 
-## Part 12 — Next
-- Public website pages: Home, Find Parking, Parking Details,
-  List Your Parking, How It Works, For Businesses, About, Contact, FAQ
-- Legal pages: Terms, Privacy, Cancellation & Refund
-- Responsive mobile navigation
+## Part 13 — Next
+- Customer dashboard: profile, vehicle management (add/edit/delete vehicles)
+- Real customer layout with sidebar navigation
+- Replace the /customer placeholder
