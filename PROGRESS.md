@@ -1,28 +1,29 @@
 # ParkShare Progress
 
-## Part 1–8 — DONE
+## Part 1–9 — DONE
 
-## Part 9 — Authentication — DONE
-- Supabase Auth URL configuration: Site URL http://localhost:3000,
-  Redirect URLs http://localhost:3000/**
-- Email provider enabled, email confirmation on
-- Created src/lib/auth/actions.ts (signUp, signIn, signOut, requestPasswordReset)
-- Created auth pages:
-  src/app/(auth)/layout.tsx
-  src/app/(auth)/login/page.tsx
-  src/app/(auth)/register/page.tsx
-  src/app/(auth)/forgot-password/page.tsx
-  src/app/(auth)/reset-password/page.tsx
-- Created src/app/auth/callback/route.ts (code exchange)
-- Created src/middleware.ts (session refresh)
-- Created placeholder src/app/customer/page.tsx
-- Added NEXT_PUBLIC_SITE_URL=http://localhost:3000 to .env.local
-- Tested: registration → email confirmation → callback → /customer shows name
-- Verified: auth.users row, profiles row, user_roles customer role created
-- Tested: login, logout, route protection (logged out /customer redirects to /login)
+## Part 10 — Role-aware navigation and route guards — DONE
+- Created src/lib/auth/session.ts:
+  getSessionUser, getUserRoles, requireAuth, requireRole, requireAnyRole
+- Created src/components/layout/Navbar.tsx (server component)
+  - shows role-appropriate dashboard links
+  - shows email and logout when logged in
+  - shows login/register when logged out
+- Created placeholder dashboards:
+  src/app/host/page.tsx (requireRole('host'))
+  src/app/operator/page.tsx (requireRole('operator'))
+  src/app/admin/page.tsx (requireRole('admin'))
+- Updated src/app/customer/page.tsx to use requireRole('customer')
+- Updated src/app/layout.tsx to include Navbar
+- Tested:
+  - customer sees Customer link only, /host and /admin redirect to /
+  - admin role granted manually via SQL, sees Admin link, /admin works
+  - host role granted manually via SQL, sees Host link, /host works
+  - logged-out access to all dashboards redirects to /login
 - Committed and pushed
 
-## Part 10 — Next
-- Role-aware navigation and route guards
-- Host/operator/admin route protection
-- Role check helper for server components
+## Part 11 — Next
+- Design system: CSS tokens, typography, colors, spacing
+- Replace inline styles with CSS Modules
+- Build reusable UI components: Button, Input, Card, Badge
+- Update Navbar, auth pages, dashboards to use the design system
