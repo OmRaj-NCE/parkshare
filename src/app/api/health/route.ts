@@ -7,20 +7,28 @@ export async function GET() {
   try {
     const supabase = await createClient()
 
-    // 只验证客户端能创建、环境变量已加载，不请求 /rest/v1/ 根路径
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-    const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+    // Query a real table to prove the database is reachable.
+    // select('id').limit(1) returns an empty array if no rows exist,
+    // which is still a successful query.
+    const { error } = await supabase
+      .from('profiles')
+      .select('id')
+      .limit(1)
 
-    if (!url || !key) {
+    if (error) {
       return NextResponse.json(
-        { status: 'unhealthy', message: 'Missing Supabase env vars' },
+        {
+          status: 'unhealthy',
+          message: `Database query failed: ${error.message}`,
+          timestamp: new Date().toISOString(),
+        },
         { status: 503 }
       )
     }
 
     return NextResponse.json({
       status: 'healthy',
-      message: 'Supabase client configured (table-level check comes in Part 5)',
+      message: 'Supabase database reachable, profiles table query succeeded',
       timestamp: new Date().toISOString(),
     })
   } catch (error) {
@@ -28,6 +36,7 @@ export async function GET() {
       {
         status: 'unhealthy',
         message: error instanceof Error ? error.message : 'Unknown error',
+        timestamp: new Date().toISOString(),
       },
       { status: 503 }
     )

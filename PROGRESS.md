@@ -7,22 +7,29 @@
 
 ## Part 2 — Tooling & GitHub — DONE
 - Node.js LTS installed
-- npm installed
 - Git installed, identity configured
 - GitHub account created (Free)
 - Repo: https://github.com/YOUR-USERNAME/parkshare
-- First commit pushed to main
 
 ## Part 3 — Next.js scaffold — DONE
 - create-next-app ran in C:\Projects\parkshare
-- TypeScript: yes, ESLint: yes, Tailwind: no, src/: yes, App Router: yes
+- TypeScript, ESLint, App Router, src/, CSS Modules (no Tailwind)
 - Dev server runs at http://localhost:3000
-- Folder structure created under src/, supabase/, docs/, tests/
+- Folder structure created
 - docs/ARCHITECTURE.md stub added
-- Scaffold committed and pushed
 
-## Part 4 — Next
-- Create Supabase account and project (free plan)
-- Install @supabase/supabase-js and @supabase/ssr
-- Configure .env.local
-- Connect the app to Supabase and verify with a health check
+## Part 4 — Supabase connection — DONE
+- Supabase account created (Free plan)
+- Project: parkshare (region: ___)
+- Installed @supabase/supabase-js and @supabase/ssr
+- Created .env.local (NOT committed)
+- Created src/lib/supabase/client.ts and server.ts
+- Created /api/health endpoint
+- Health check returns "healthy"
+- Committed and pushed
+
+## Part 5 — Next
+- Design database schema: profiles, user_roles, vehicles
+- Write SQL migration file
+- Execute SQL in Supabase SQL Editor
+- Verify tables exist
