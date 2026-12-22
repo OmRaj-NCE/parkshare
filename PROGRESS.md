@@ -6,22 +6,30 @@
 ## Part 4 — Supabase connection — DONE
 ## Part 5 — First database tables — DONE
 ## Part 6 — Parking, availability, booking tables — DONE
-
 ## Part 7 — Remaining schema — DONE
-- Migration file: supabase/migrations/0003_payments_otp_reviews_operators_admin.sql
-- 17 new tables: payments, payment_webhook_events, otp_sessions,
-  reviews, favourites, payouts, payout_ledger, disputes, notifications,
-  operators, operator_staff, facilities, facility_slots,
-  coupons, support_tickets, audit_logs, platform_settings
-- Seeded 4 default settings: commission_percent=15,
-  cancellation_window_hours=24, hold_duration_minutes=15,
-  otp_expiry_minutes=30
-- Verified all tables, settings, and OTP partial unique index
-- Total tables in database: 26
+
+## Part 8 — Row Level Security — DONE
+- Migration file: supabase/migrations/0004_rls_policies.sql
+- Helper functions: has_role(text), is_admin(), owns_parking_space(uuid)
+  (all security definer, bypass RLS on user_roles)
+- RLS enabled on all 26 tables
+- Grants revoked from anon/authenticated, then re-granted selectively
+- Policies written for every table by role:
+  anon: active parking_spaces, parking_photos, reviews only
+  authenticated: own profiles, vehicles, bookings, favourites, notifications
+  host: own spaces, bookings on own spaces, earnings
+  operator: own facilities and slots
+  admin: all via is_admin()
+- payment_webhook_events: service_role only (no authenticated policy)
+- Verified: every table rowsecurity = true
+- Verified: anon sees 0 rows from profiles, rows from active parking_spaces
 - Committed and pushed
 
-## Part 8 — Next
-- Enable Row Level Security on all tables
-- Write RLS policies for customer, host, operator, admin
-- Test policies with the publishable key
-- Explain server-side authorization requirements
+## Part 9 — Next
+- Supabase Auth configuration (email confirmation, redirect URLs)
+- Registration page with signup form
+- Login page
+- Logout
+- Password reset
+- Middleware for session refresh
+- Test that handle_new_user trigger creates profile + customer role
