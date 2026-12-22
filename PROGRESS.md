@@ -1,29 +1,27 @@
 # ParkShare Progress
 
-## Part 1–9 — DONE
+## Part 1–10 — DONE
 
-## Part 10 — Role-aware navigation and route guards — DONE
-- Created src/lib/auth/session.ts:
-  getSessionUser, getUserRoles, requireAuth, requireRole, requireAnyRole
-- Created src/components/layout/Navbar.tsx (server component)
-  - shows role-appropriate dashboard links
-  - shows email and logout when logged in
-  - shows login/register when logged out
-- Created placeholder dashboards:
-  src/app/host/page.tsx (requireRole('host'))
-  src/app/operator/page.tsx (requireRole('operator'))
-  src/app/admin/page.tsx (requireRole('admin'))
-- Updated src/app/customer/page.tsx to use requireRole('customer')
-- Updated src/app/layout.tsx to include Navbar
-- Tested:
-  - customer sees Customer link only, /host and /admin redirect to /
-  - admin role granted manually via SQL, sees Admin link, /admin works
-  - host role granted manually via SQL, sees Host link, /host works
-  - logged-out access to all dashboards redirects to /login
+## Part 11 — Design system — DONE
+- Created src/styles/tokens.css (colors, spacing, typography, radii, shadows)
+- Replaced src/app/globals.css with reset + token import + base styles
+- Created reusable components:
+  src/components/ui/Button.tsx + Button.module.css
+  src/components/ui/Input.tsx + Input.module.css
+  src/components/ui/Card.tsx + Card.module.css
+  src/components/ui/Badge.tsx + Badge.module.css
+  src/components/ui/Container.tsx + Container.module.css
+- Updated Navbar to use CSS Modules
+- Updated auth pages (login, register, forgot-password, reset-password)
+  to use Card, Input, Button
+- Updated customer, host, operator, admin placeholder dashboards
+  to use Container, Card, Badge
+- Tested: forms render in cards, focus rings visible, badges colored,
+  Navbar styled and responsive (wrapping on narrow screens)
 - Committed and pushed
 
-## Part 11 — Next
-- Design system: CSS tokens, typography, colors, spacing
-- Replace inline styles with CSS Modules
-- Build reusable UI components: Button, Input, Card, Badge
-- Update Navbar, auth pages, dashboards to use the design system
+## Part 12 — Next
+- Public website pages: Home, Find Parking, Parking Details,
+  List Your Parking, How It Works, For Businesses, About, Contact, FAQ
+- Legal pages: Terms, Privacy, Cancellation & Refund
+- Responsive mobile navigation
