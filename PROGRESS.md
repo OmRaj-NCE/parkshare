@@ -1,37 +1,41 @@
 # ParkShare Progress
 
-## Part 1–13 — DONE
+## Part 1–15 — DONE
 
-## Part 14 — Host dashboard and listing creation — DONE
-- Created src/app/host/layout.tsx + HostLayout.module.css
-  - sidebar: Overview, My Listings, Create Listing
-  - requireRole('host')
-- Created src/lib/parking/actions.ts:
-  createParkingSpace, updateParkingSpace,
-  setListingStatus, deleteParkingSpace
-- Replaced src/app/host/page.tsx with real overview:
-  total listings, active listings, bookings count
-- Created src/app/host/listings/page.tsx:
-  list of host's listings with status badges, pricing, address
-  - ListingActions.tsx (Edit, Activate/Pause, Delete)
-  - Listings.module.css
-- Created src/app/host/listings/ParkingSpaceForm.tsx:
-  shared form for create and edit
-  - all fields: title, description, space type, address, locality,
-    city, coordinates, vehicle types, pricing, booking mode
-  - ParkingSpaceForm.module.css
-- Created src/app/host/listings/new/page.tsx + module.css
-- Created src/app/host/listings/[id]/page.tsx + module.css
+## Part 16 — Map and location search — DONE
+- Installed leaflet and @types/leaflet
+- Created src/lib/parking/queries.ts:
+  searchParkingSpaces(filters), getParkingSpaceById(id)
+  - queries active listings only, joins parking_photos
+  - never selects address_line (privacy)
+- Created src/components/parking/ParkingMap.tsx:
+  - Leaflet map with OpenStreetMap tiles
+  - circle markers (no icon asset issues)
+  - popup with escaped HTML
+  - fitBounds to markers
+- Created src/components/parking/ParkingCard.tsx:
+  - cover photo, title, locality, vehicle types, pricing, booking mode badge
+- Replaced /find-parking placeholder with real search:
+  - server component reads searchParams, fetches filtered spaces
+  - client component: filter form, List/Map toggle, card grid, map + side panel
+  - URL-based filters (shareable)
+- Created /parking/[id] detail page:
+  - photo gallery (cover large, others thumbnails)
+  - title, badges, description, locality, vehicle types
+  - pricing card with "Create an account" CTA
+  - exact address never shown
+  - notFound() for non-active listings
 - Tested:
-  - create listing (starts as draft)
-  - activate / pause
-  - edit listing
-  - second host sees only own listings (RLS verified)
-  - logged-out /host redirects to /login
+  - list view shows active listings with photos
+  - filters: locality, vehicle, type, booking mode, min/max price
+  - map view shows markers, click shows card in side panel
+  - detail page shows photos and locality, not address_line
+  - paused listing detail returns 404
+  - public access works logged out
 - Committed and pushed
 
-## Part 15 — Next
-- Photo upload for parking spaces via Supabase Storage
-- Storage bucket creation and policies
-- Upload, reorder, cover photo, delete photo
-- Display photos on listings
+## Part 17 — Next
+- Availability rules and blocks
+- Host UI to set weekly availability (day of week, start/end time)
+- Host UI to block date ranges
+- Availability display on parking detail page
