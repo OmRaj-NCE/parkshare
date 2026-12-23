@@ -1,0 +1,91 @@
+.back {
+  display: inline-block;
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-4);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.title {
+  font-size: var(--text-2xl);
+}
+
+.section {
+  margin-bottom: var(--space-4);
+}
+
+.sectionTitle {
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-3);
+}
+
+.spaceTitle {
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-lg);
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  margin-top: var(--space-1);
+}
+
+.address {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.actionsCard {
+  margin-bottom: var(--space-4);
+}
+
+.actionNote {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-4);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.error {
+  color: var(--color-danger-700);
+  font-size: var(--text-sm);
+  margin-top: var(--space-3);
+}
+
+.verifyForm {
+  margin-bottom: var(--space-4);
+}
+
+.verifyRow {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  margin-top: var(--space-3);
+}
+
+.codeInput {
+  width: 140px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-xl);
+  letter-spacing: 0.2em;
+  text-align: center;
+  font-family: monospace;
+}
+
+.success {
+  color: var(--color-success-700);
+  font-size: var(--text-sm);
+  margin-top: var(--space-2);
+}

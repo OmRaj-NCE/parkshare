@@ -1,14 +1,14 @@
+import Link from 'next/link'
+import { requireRole } from '@/lib/auth/session'
 import { createClient } from '@/lib/supabase/server'
-import { redirect } from 'next/navigation'
-import { signOut } from '@/lib/auth/actions'
+import Card from '@/components/ui/Card'
+import Badge from '@/components/ui/Badge'
+import Button from '@/components/ui/Button'
+import styles from './CustomerHome.module.css'
 
 export default async function CustomerDashboardPage() {
+  const { user } = await requireRole('customer')
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-
-  if (!user) {
-    redirect('/login')
-  }
 
   const { data: profile } = await supabase
     .from('profiles')
@@ -16,20 +16,57 @@ export default async function CustomerDashboardPage() {
     .eq('id', user.id)
     .single()
 
+  const { count: vehicleCount } = await supabase
+    .from('vehicles')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', user.id)
+
+  const { count: bookingCount } = await supabase
+    .from('bookings')
+    .select('id', { count: 'exact', head: true })
+    .eq('customer_id', user.id)
+
   return (
-    <div style={{ padding: '2rem', maxWidth: '600px', margin: '0 auto' }}>
-      <h1 style={{ fontSize: '1.5rem' }}>Customer Dashboard</h1>
-      <p style={{ marginTop: '1rem' }}>
+    <div>
+      <div className={styles.header}>
+        <h1 className={styles.title}>Dashboard</h1>
+        <Badge variant="info">customer</Badge>
+      </div>
+      <p className={styles.welcome}>
         Welcome, {profile?.full_name || user.email}
       </p>
-      <p style={{ fontSize: '0.875rem', color: '#666' }}>
-        This is a placeholder. The full customer dashboard comes in Part 13.
-      </p>
-      <form action={signOut} style={{ marginTop: '1.5rem' }}>
-        <button type="submit" style={{ padding: '0.5rem 1rem' }}>
-          Log out
-        </button>
-      </form>
+
+      <div className={styles.stats}>
+        <Card padded>
+          <p className={styles.statLabel}>Vehicles</p>
+          <p className={styles.statValue}>{vehicleCount ?? 0}</p>
+          <Link href="/customer/vehicles" className={styles.statLink}>
+            Manage vehicles
+          </Link>
+        </Card>
+        <Card padded>
+          <p className={styles.statLabel}>Bookings</p>
+          <p className={styles.statValue}>{bookingCount ?? 0}</p>
+          <p className={styles.statNote}>Booking history comes in Part 22</p>
+        </Card>
+        <Card padded>
+          <p className={styles.statLabel}>Phone</p>
+          <p className={styles.statValueSmall}>{profile?.phone || 'Not set'}</p>
+          <Link href="/customer/profile" className={styles.statLink}>
+            Edit profile
+          </Link>
+        </Card>
+      </div>
+
+      <Card padded>
+        <h2 className={styles.sectionTitle}>Get started</h2>
+        <p className={styles.sectionText}>
+          Add a vehicle so you can book parking when search goes live.
+        </p>
+        <Link href="/customer/vehicles">
+          <Button>Manage vehicles</Button>
+        </Link>
+      </Card>
     </div>
   )
 }

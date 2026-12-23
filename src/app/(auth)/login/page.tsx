@@ -1,29 +1,26 @@
 import Link from 'next/link'
 import { signIn } from '@/lib/auth/actions'
+import Card from '@/components/ui/Card'
+import Input from '@/components/ui/Input'
+import Button from '@/components/ui/Button'
 
 export default function LoginPage() {
   return (
-    <div>
-      <h1 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>Log in to ParkShare</h1>
-      <form action={signIn} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-        <label>
-          Email
-          <input name="email" type="email" required style={{ display: 'block', width: '100%', padding: '0.5rem', marginTop: '0.25rem' }} />
-        </label>
-        <label>
-          Password
-          <input name="password" type="password" required style={{ display: 'block', width: '100%', padding: '0.5rem', marginTop: '0.25rem' }} />
-        </label>
-        <button type="submit" style={{ padding: '0.75rem', marginTop: '0.5rem' }}>
-          Log in
-        </button>
+    <Card padded>
+      <h1 style={{ fontSize: 'var(--text-2xl)', marginBottom: 'var(--space-4)' }}>
+        Log in to ParkShare
+      </h1>
+      <form action={signIn} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+        <Input label="Email" name="email" type="email" required />
+        <Input label="Password" name="password" type="password" required />
+        <Button type="submit" fullWidth>Log in</Button>
       </form>
-      <p style={{ marginTop: '1rem', fontSize: '0.875rem' }}>
+      <p style={{ marginTop: 'var(--space-4)', fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>
         No account? <Link href="/register">Register</Link>
       </p>
-      <p style={{ fontSize: '0.875rem' }}>
+      <p style={{ fontSize: 'var(--text-sm)' }}>
         <Link href="/forgot-password">Forgot password?</Link>
       </p>
-    </div>
+    </Card>
   )
 }

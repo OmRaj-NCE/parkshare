@@ -1,11 +1,13 @@
+import Container from '@/components/ui/Container'
+
 export default function AuthLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
-      <div style={{ width: '100%', maxWidth: '400px' }}>{children}</div>
+    <div style={{ padding: 'var(--space-12) 0' }}>
+      <Container narrow>{children}</Container>
     </div>
   )
 }

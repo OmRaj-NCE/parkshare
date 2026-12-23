@@ -1,0 +1,23 @@
+.page {
+  padding: var(--space-8) 0;
+}
+
+.header {
+  margin-bottom: var(--space-6);
+}
+
+.title {
+  font-size: var(--text-3xl);
+}
+
+.subtitle {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  margin-top: var(--space-1);
+}
+
+.error {
+  color: var(--color-danger-700);
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-4);
+}

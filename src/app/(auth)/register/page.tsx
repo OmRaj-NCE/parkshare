@@ -3,6 +3,9 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { signUp } from '@/lib/auth/actions'
+import Card from '@/components/ui/Card'
+import Input from '@/components/ui/Input'
+import Button from '@/components/ui/Button'
 
 export default function RegisterPage() {
   const [message, setMessage] = useState<string | null>(null)
@@ -20,30 +23,21 @@ export default function RegisterPage() {
   }
 
   return (
-    <div>
-      <h1 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>Create your ParkShare account</h1>
-      <form action={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-        <label>
-          Full name
-          <input name="full_name" type="text" required style={{ display: 'block', width: '100%', padding: '0.5rem', marginTop: '0.25rem' }} />
-        </label>
-        <label>
-          Email
-          <input name="email" type="email" required style={{ display: 'block', width: '100%', padding: '0.5rem', marginTop: '0.25rem' }} />
-        </label>
-        <label>
-          Password
-          <input name="password" type="password" required minLength={8} style={{ display: 'block', width: '100%', padding: '0.5rem', marginTop: '0.25rem' }} />
-        </label>
-        <button type="submit" style={{ padding: '0.75rem', marginTop: '0.5rem' }}>
-          Register
-        </button>
+    <Card padded>
+      <h1 style={{ fontSize: 'var(--text-2xl)', marginBottom: 'var(--space-4)' }}>
+        Create your ParkShare account
+      </h1>
+      <form action={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+        <Input label="Full name" name="full_name" type="text" required />
+        <Input label="Email" name="email" type="email" required />
+        <Input label="Password" name="password" type="password" required minLength={8} />
+        <Button type="submit" fullWidth>Register</Button>
       </form>
-      {error && <p style={{ color: 'red', marginTop: '1rem' }}>{error}</p>}
-      {message && <p style={{ color: 'green', marginTop: '1rem' }}>{message}</p>}
-      <p style={{ marginTop: '1rem', fontSize: '0.875rem' }}>
+      {error && <p style={{ color: 'var(--color-danger-700)', marginTop: 'var(--space-4)' }}>{error}</p>}
+      {message && <p style={{ color: 'var(--color-success-700)', marginTop: 'var(--space-4)' }}>{message}</p>}
+      <p style={{ marginTop: 'var(--space-4)', fontSize: 'var(--text-sm)', color: 'var(--color-text-muted)' }}>
         Already have an account? <Link href="/login">Log in</Link>
       </p>
-    </div>
+    </Card>
   )
 }

@@ -1,0 +1,26 @@
+.page {
+  padding: var(--space-12) 0;
+  max-width: 720px;
+}
+
+.title {
+  font-size: var(--text-3xl);
+  margin-bottom: var(--space-8);
+}
+
+.item {
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-4) 0;
+}
+
+.question {
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.answer {
+  margin-top: var(--space-3);
+  color: var(--color-text-muted);
+  line-height: var(--leading-relaxed);
+  font-size: var(--text-sm);
+}
