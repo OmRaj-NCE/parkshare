@@ -1,44 +1,37 @@
 # ParkShare Progress
 
-## Part 1–17 — DONE
+## Part 1–18 — DONE
 
-## Part 18 — Booking engine — DONE
-- Created src/lib/booking/actions.ts:
-  createBooking, confirmBookingPayment, approveBooking,
-  rejectBooking, cancelBooking
-  - availability rules check (day-by-day window coverage)
-  - availability blocks check
-  - overlapping confirmed booking check
-  - pricing calculation (hourly/daily/weekly)
-  - commission from platform_settings
-  - hold_expires_at for instant and approved manual bookings
-  - booking_events logging for every transition
-- Created src/lib/booking/status.ts (labels + badge variants)
-- Created BookingForm component on parking detail page:
-  - start/end datetime, vehicle selector
-  - login prompt if not logged in
-  - compatible vehicle check
-- Updated parking detail page to use BookingForm
-- Created customer bookings list and detail pages:
-  - status badges, dates, vehicle, value
-  - address revealed only when confirmed/checked_in
-  - Confirm payment (test mode) button for awaiting_payment
-  - Cancel button for active statuses
-- Created host bookings list page
-- Added bookings links to customer and host sidebars
+## Part 19 — Host booking management — DONE
+- Migration 0006: profiles_host_read_booking_customer RLS policy
+  (host can read profile of customers who booked their spaces)
+- Migration 0007: expire_stale_holds() security definer function
+  (marks awaiting_payment bookings with expired holds as expired,
+   logs booking_events, returns count)
+- Created src/lib/booking/expiry.ts: expireStaleHolds() calls rpc
+- Wired expireStaleHolds() into customer and host bookings list pages
+- Created host booking detail page /host/bookings/[id]:
+  - customer name and phone (via new RLS policy)
+  - vehicle details
+  - booking details, pricing breakdown
+  - HostBookingActions: Approve/Reject for pending_host_approval,
+    Cancel for awaiting_payment/confirmed
+  - BookingTimeline
+- Created BookingTimeline component (shared)
+- Added timeline to customer booking detail page
+- Updated host bookings list with link to detail and Review request
 - Tested:
-  - instant booking → awaiting_payment → confirm → confirmed
-  - manual booking → pending_host_approval
-  - double booking rejected by server check
-  - availability validation (rules, blocks)
-  - cancellation
-  - cannot book own space
-  - incompatible vehicle rejected
-  - booking_events logged
+  - stale hold expiry via SQL + page load
+  - host approve → awaiting_payment
+  - host reject → cancelled
+  - timeline shows chronological events
+  - host sees customer contact for their bookings only
+  - host cannot see unrelated customer profiles
+  - host cancel confirmed booking
 - Committed and pushed
 
-## Part 19 — Next
-- Host booking management: approve/reject buttons on host bookings page
-- Host sees booking details, customer contact
-- Customer sees booking events timeline
-- Booking expiry cleanup (hold_expires_at)
+## Part 20 — Next
+- Instant and manual booking end-to-end polish
+- Booking expiry cron-like behavior (lazy check on list load)
+- Edge cases: host cancels after customer pays, customer cancels confirmed
+- Booking status transition validation helper
