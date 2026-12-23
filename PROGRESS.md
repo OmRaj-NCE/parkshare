@@ -1,34 +1,44 @@
 # ParkShare Progress
 
-## Part 1–16 — DONE
+## Part 1–17 — DONE
 
-## Part 17 — Availability rules and blocks — DONE
-- Created src/lib/parking/availability-actions.ts:
-  addAvailabilityRule, deleteAvailabilityRule,
-  addAvailabilityBlock, deleteAvailabilityBlock
-  - server-side validation: day 0-6, end after start, ownership check
-  - converts datetime-local to ISO for timestamptz storage
-- Created AvailabilityManager component on edit listing page:
-  - weekly rules: add (day, start, end), list, remove
-  - blocked periods: add (start, end, reason), list, remove
-- Added Availability card to edit listing page
-- Updated getParkingSpaceById to join availability_rules and availability_blocks
-- Updated parking detail page to show:
-  - weekly schedule (day + time window)
-  - future blocked periods with reason
-  - honest message if no rules exist
+## Part 18 — Booking engine — DONE
+- Created src/lib/booking/actions.ts:
+  createBooking, confirmBookingPayment, approveBooking,
+  rejectBooking, cancelBooking
+  - availability rules check (day-by-day window coverage)
+  - availability blocks check
+  - overlapping confirmed booking check
+  - pricing calculation (hourly/daily/weekly)
+  - commission from platform_settings
+  - hold_expires_at for instant and approved manual bookings
+  - booking_events logging for every transition
+- Created src/lib/booking/status.ts (labels + badge variants)
+- Created BookingForm component on parking detail page:
+  - start/end datetime, vehicle selector
+  - login prompt if not logged in
+  - compatible vehicle check
+- Updated parking detail page to use BookingForm
+- Created customer bookings list and detail pages:
+  - status badges, dates, vehicle, value
+  - address revealed only when confirmed/checked_in
+  - Confirm payment (test mode) button for awaiting_payment
+  - Cancel button for active statuses
+- Created host bookings list page
+- Added bookings links to customer and host sidebars
 - Tested:
-  - add/remove weekly rules
-  - validation rejects end <= start
-  - add/remove blocked periods
-  - detail page shows schedule and blocks
-  - second host cannot add availability to first host's listing
-  - logged-out user can read availability on active listings
+  - instant booking → awaiting_payment → confirm → confirmed
+  - manual booking → pending_host_approval
+  - double booking rejected by server check
+  - availability validation (rules, blocks)
+  - cancellation
+  - cannot book own space
+  - incompatible vehicle rejected
+  - booking_events logged
 - Committed and pushed
 
-## Part 18 — Next
-- Booking engine: temporary holds, availability validation,
-  overlapping booking prevention (uses Part 6 constraint)
-- Booking server actions: create hold, confirm, cancel
-- Customer booking flow from parking detail page
-- Booking status transitions
+## Part 19 — Next
+- Host booking management: approve/reject buttons on host bookings page
+- Host sees booking details, customer contact
+- Customer sees booking events timeline
+- Booking expiry cleanup (hold_expires_at)
