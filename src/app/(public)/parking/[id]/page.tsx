@@ -155,8 +155,7 @@ export default async function ParkingDetailPage({
 
             <Card padded className={styles.section}>
               <h2 className={styles.sectionTitle}>Vehicle compatibility</h2>
-              <p>{space.vehicle_types.map((v) => VEHICLE_LABELS[v] ?? v).join(' · ')}</p>
-            </Card>
+<p>{space.vehicle_types.map((v: string) => VEHICLE_LABELS[v] ?? v).join(' · ')}</p>             </Card>
           </div>
 
           <aside>

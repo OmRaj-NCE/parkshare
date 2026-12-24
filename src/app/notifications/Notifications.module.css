@@ -1,0 +1,10 @@
+.page {
+  padding: var(--space-8) 0;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.title {
+  font-size: var(--text-2xl);
+  margin-bottom: var(--space-6);
+}

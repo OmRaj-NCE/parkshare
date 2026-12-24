@@ -5,6 +5,11 @@ import { revalidatePath } from 'next/cache'
 import { assertTransition } from './transitions'
 import type { BookingStatus } from './status'
 import { recordTestRefund } from './refunds'
+import { checkRateLimit, userRateLimitKey } from '@/lib/security/rate-limit'
+import { bookingSchema } from '@/lib/validation/schemas'
+import { ZodError } from 'zod'
+import { logAudit } from '@/lib/security/audit'
+import { calculateBookingValue, calculateCommission } from './pricing'
 
 type BookingInput = {
   parking_space_id: string
@@ -134,20 +139,28 @@ export async function createBooking(input: BookingInput) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'Not authenticated' }
 
-  const { parking_space_id, vehicle_id, start_at, end_at } = input
-
-  if (!parking_space_id || !vehicle_id || !start_at || !end_at) {
-    return { error: 'All booking fields are required' }
+  // Rate limit
+  const limitKey = await userRateLimitKey('booking_create')
+  const limit = await checkRateLimit(limitKey, 10, 300)
+  if (!limit.allowed) {
+    return { error: `Too many booking attempts. Please wait ${limit.retryAfterSeconds ?? 60} seconds.` }
   }
+
+  // Validate with Zod
+  let parsed
+  try {
+    parsed = bookingSchema.parse(input)
+  } catch (e) {
+    if (e instanceof ZodError) {
+      return { error: e.issues[0]?.message ?? 'Invalid booking data' }
+    }
+    return { error: 'Invalid booking data' }
+  }
+
+  const { parking_space_id, vehicle_id, start_at, end_at } = parsed
 
   const start = new Date(start_at)
   const end = new Date(end_at)
-  if (isNaN(start.getTime()) || isNaN(end.getTime())) {
-    return { error: 'Invalid date/time' }
-  }
-  if (end <= start) {
-    return { error: 'End time must be after start time' }
-  }
   if (start < new Date()) {
     return { error: 'Start time cannot be in the past' }
   }
@@ -191,19 +204,13 @@ export async function createBooking(input: BookingInput) {
   }
 
   // 6. Compute pricing
-  const durationHours = (end.getTime() - start.getTime()) / (1000 * 60 * 60)
-  const durationDays = durationHours / 24
-  const durationWeeks = durationDays / 7
-
-  let bookingValue: number
-  if (durationHours < 24) {
-    bookingValue = durationHours * Number(space.price_per_hour)
-  } else if (durationDays < 7) {
-    bookingValue = Math.ceil(durationDays) * Number(space.price_per_day)
-  } else {
-    bookingValue = Math.ceil(durationWeeks) * Number(space.price_per_week)
-  }
-  bookingValue = Math.round(bookingValue * 100) / 100
+  const bookingValue = calculateBookingValue(
+    start,
+    end,
+    Number(space.price_per_hour),
+    Number(space.price_per_day),
+    Number(space.price_per_week)
+  )
 
   // 7. Commission from platform settings
   const { data: setting } = await supabase
@@ -212,8 +219,7 @@ export async function createBooking(input: BookingInput) {
     .eq('key', 'commission_percent')
     .single()
   const commissionPercent = setting ? Number(setting.value) : 15
-  const platformCommission = Math.round(bookingValue * (commissionPercent / 100) * 100) / 100
-  const hostEarnings = Math.round((bookingValue - platformCommission) * 100) / 100
+  const { platformCommission, hostEarnings } = calculateCommission(bookingValue, commissionPercent)
 
   // 8. Determine initial status
   const isInstant = space.booking_mode === 'instant'
@@ -254,6 +260,12 @@ export async function createBooking(input: BookingInput) {
   await logBookingEvent(supabase, booking.id, 'created', user.id, {
     status: initialStatus,
     booking_value: bookingValue,
+  })
+
+  await logAudit('booking_created', 'booking', booking.id, {
+    parking_space_id,
+    booking_value: bookingValue,
+    booking_mode: space.booking_mode,
   })
 
   revalidatePath('/customer/bookings')

@@ -24,8 +24,9 @@ export default function VerifyCodeForm({ bookingId, status }: Props) {
 
   if (!purpose) return null
 
-  async function handleSubmit(e: React.FormEvent) {
+    async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (!purpose) return
     setError(null)
     setMessage(null)
     setPending(true)

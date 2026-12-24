@@ -20,6 +20,7 @@ const EVENT_LABELS: Record<string, string> = {
   completed: 'Booking completed',
   expired: 'Hold expired',
   disputed: 'Dispute opened',
+  dispute_resolved: 'Dispute resolved',
 }
 
 function formatDateTime(iso: string) {

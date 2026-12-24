@@ -84,3 +84,25 @@
 .logout:hover {
   background: var(--color-gray-50);
 }
+
+.notifLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.notifBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-danger-500);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: var(--weight-bold);
+  line-height: 1;
+}

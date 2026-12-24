@@ -1,0 +1,9 @@
+.title {
+  font-size: var(--text-2xl);
+  margin-bottom: var(--space-6);
+}
+
+.back {
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+}

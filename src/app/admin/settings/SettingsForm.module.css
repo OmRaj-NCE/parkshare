@@ -1,0 +1,16 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 400px;
+}
+
+.success {
+  color: var(--color-success-700);
+  font-size: var(--text-sm);
+}
+
+.error {
+  color: var(--color-danger-700);
+  font-size: var(--text-sm);
+}

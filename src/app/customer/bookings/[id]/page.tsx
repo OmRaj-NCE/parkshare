@@ -7,6 +7,7 @@ import Badge from '@/components/ui/Badge'
 import BookingActions from './BookingActions'
 import BookingCodes from './BookingCodes'
 import BookingTimeline from '@/components/booking/BookingTimeline'
+import DisputeSection from '@/components/booking/DisputeSection'
 import { STATUS_LABELS, STATUS_VARIANTS, type BookingStatus } from '@/lib/booking/status'
 import styles from './BookingDetail.module.css'
 
@@ -43,6 +44,12 @@ export default async function CustomerBookingDetailPage({
     .select('id, event_type, metadata, created_at, actor_id')
     .eq('booking_id', id)
     .order('created_at', { ascending: true })
+
+  const { data: disputes } = await supabase
+    .from('disputes')
+    .select('*')
+    .eq('booking_id', id)
+    .order('created_at', { ascending: false })
 
   const { data: payments } = await supabase
     .from('payments')
@@ -118,6 +125,16 @@ export default async function CustomerBookingDetailPage({
       <Card padded className={styles.section}>
         <h2 className={styles.sectionTitle}>Timeline</h2>
         <BookingTimeline events={events ?? []} />
+      </Card>
+
+      <Card padded className={styles.section}>
+        <DisputeSection
+          bookingId={booking.id}
+          bookingStatus={status}
+          disputes={disputes ?? []}
+          viewerId={user.id}
+          viewerIsHost={false}
+        />
       </Card>
     </div>
   )

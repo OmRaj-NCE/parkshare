@@ -2,6 +2,8 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
+import { checkRateLimit, userRateLimitKey } from '@/lib/security/rate-limit'
+import { logAudit } from '@/lib/security/audit'
 
 export async function generateBookingCode(
   bookingId: string,
@@ -34,6 +36,12 @@ export async function verifyBookingCode(
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'Not authenticated' }
 
+  const limitKey = await userRateLimitKey('otp_verify', bookingId)
+  const limit = await checkRateLimit(limitKey, 10, 300) // 10 per 5 minutes
+  if (!limit.allowed) {
+    return { error: `Too many verification attempts. Please wait ${limit.retryAfterSeconds ?? 60} seconds.` }
+  }
+
   if (!/^\d{6}$/.test(code)) {
     return { error: 'Code must be 6 digits' }
   }
@@ -46,6 +54,10 @@ export async function verifyBookingCode(
 
   if (error) {
     // Postgres exceptions come back as error.message with the RAISE text
+    await logAudit('otp_verify_failed', 'booking', bookingId, {
+      purpose,
+      error: error.message,
+    })
     return { error: error.message }
   }
 

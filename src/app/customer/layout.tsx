@@ -19,6 +19,7 @@ export default async function CustomerLayout({
   <Link href="/customer">Dashboard</Link>
   <Link href="/customer/vehicles">My Vehicles</Link>
   <Link href="/customer/bookings">My Bookings</Link>
+  <Link href="/customer/support">Support</Link>
   <Link href="/customer/profile">Profile</Link>
 </nav>
         </aside>

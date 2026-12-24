@@ -7,6 +7,7 @@ import Badge from '@/components/ui/Badge'
 import HostBookingActions from './HostBookingActions'
 import VerifyCodeForm from './VerifyCodeForm'
 import BookingTimeline from '@/components/booking/BookingTimeline'
+import DisputeSection from '@/components/booking/DisputeSection'
 import { STATUS_LABELS, STATUS_VARIANTS, type BookingStatus } from '@/lib/booking/status'
 import styles from './HostBookingDetail.module.css'
 
@@ -54,6 +55,12 @@ export default async function HostBookingDetailPage({
     .eq('booking_id', id)
     .order('created_at', { ascending: true })
 
+  const { data: disputes } = await supabase
+    .from('disputes')
+    .select('*')
+    .eq('booking_id', id)
+    .order('created_at', { ascending: false })
+
   return (
     <div>
       <Link href="/host/bookings" className={styles.back}>← Back to booking requests</Link>
@@ -98,6 +105,16 @@ export default async function HostBookingDetailPage({
       <Card padded className={styles.section}>
         <h2 className={styles.sectionTitle}>Timeline</h2>
         <BookingTimeline events={events ?? []} />
+      </Card>
+
+      <Card padded className={styles.section}>
+        <DisputeSection
+          bookingId={booking.id}
+          bookingStatus={status}
+          disputes={disputes ?? []}
+          viewerId={user.id}
+          viewerIsHost={true}
+        />
       </Card>
     </div>
   )
