@@ -1,43 +1,44 @@
 # ParkShare Progress
 
-## Part 1–25 — DONE
+## Part 1–26 — DONE
 
-## Part 26 — Notifications and support tickets — DONE
-- Migration 0015_notifications_trigger.sql:
-  - tightened booking_events_insert policy to customer/host/admin
-  - notify_booking_event() trigger on booking_events insert
-    - maps event_type to notification type, title, body, recipients
-    - notifies host on created; customer on approved/rejected/expired
-    - notifies both on confirmed, disputed, dispute_resolved
-    - notifies customer on checked_in/checked_out/payment_failed
-    - notifies other party on cancelled (based on actor)
-    - security definer so notification insert bypasses RLS
-- Created src/lib/notifications/actions.ts:
-  markNotificationRead, markAllNotificationsRead
-- Created /notifications page (shared for all authenticated users)
-- Created NotificationList component (client):
-  - unread summary, mark one read, mark all read
-  - new badge on unread notifications
-- Updated Navbar: notification link with unread count badge
-- Created src/lib/support/actions.ts:
-  createSupportTicket, updateSupportTicket (admin)
-- Created /customer/support page:
-  - SupportTicketForm (subject, description, priority)
-  - list of customer's tickets with status and priority badges
-- Added Support to customer sidebar
-- Created /admin/support-tickets/[id] detail page with TicketUpdateForm
-  (status, priority, assigned_to)
-- Linked admin support tickets list to detail page
+## Part 27 — Security hardening — DONE
+- Installed zod
+- Created src/lib/validation/schemas.ts:
+  vehicle, profile, parkingSpace, availabilityRule, availabilityBlock,
+  booking, otpCode, dispute, supportTicket, operator, facility, adminRole
+- Migration 0016_rate_limiting.sql:
+  - rate_limit_events table with cleanup trigger
+  - check_rate_limit(key, max_attempts, window_seconds) security definer
+- Created src/lib/security/rate-limit.ts:
+  checkRateLimit, userRateLimitKey
+- Applied rate limiting to:
+  - booking creation: 10 per 5 min
+  - OTP verification: 10 per 5 min per booking
+  - dispute opening: 5 per hour
+  - support ticket: 5 per hour
+- Applied Zod validation to:
+  - createVehicle, createBooking, openDispute, createSupportTicket
+- Updated next.config.ts with security headers:
+  X-Frame-Options DENY, X-Content-Type-Options nosniff,
+  Referrer-Policy strict-origin-when-cross-origin,
+  Permissions-Policy, HSTS in production
+- Migration 0017_audit_log_insert.sql:
+  log_audit(action, target_type, target_id, metadata) security definer
+- Created src/lib/security/audit.ts: logAudit wrapper
+- Added audit logs to booking_created, otp_verify_failed, rate_limit_exceeded
+- Created docs/SECURITY_CHECKLIST.md:
+  - comprehensive status of all security controls
+  - lists production blockers honestly
 - Tested:
-  - booking lifecycle creates notifications for correct recipients
-  - navbar badge shows unread count
-  - notification page mark one / mark all read works
-  - customer creates support ticket
-  - admin updates ticket status and priority
-  - RLS hides tickets from other customers
+  - Zod rejects invalid input with clear messages
+  - rate limiting blocks after threshold with retry time
+  - security headers present in responses
+  - audit logs record sensitive actions
+  - rate_limit_exceeded logged
 - Committed and pushed
 
-## Part 27 — Next
-- Security hardening: input validation with Zod, rate limiting,
-  CSRF protection, security headers, audit log expansion
-- Security checklist document
+## Part 28 — Next
+- Automated testing: Vitest unit tests for booking engine,
+  Zod schemas, pricing calculation, transitions
+- Playwright E2E for booking lifecycle
