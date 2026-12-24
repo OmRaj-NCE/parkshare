@@ -1,44 +1,36 @@
 # ParkShare Progress
 
-## Part 1–26 — DONE
+## Part 1–28 — DONE
 
-## Part 27 — Security hardening — DONE
-- Installed zod
-- Created src/lib/validation/schemas.ts:
-  vehicle, profile, parkingSpace, availabilityRule, availabilityBlock,
-  booking, otpCode, dispute, supportTicket, operator, facility, adminRole
-- Migration 0016_rate_limiting.sql:
-  - rate_limit_events table with cleanup trigger
-  - check_rate_limit(key, max_attempts, window_seconds) security definer
-- Created src/lib/security/rate-limit.ts:
-  checkRateLimit, userRateLimitKey
-- Applied rate limiting to:
-  - booking creation: 10 per 5 min
-  - OTP verification: 10 per 5 min per booking
-  - dispute opening: 5 per hour
-  - support ticket: 5 per hour
-- Applied Zod validation to:
-  - createVehicle, createBooking, openDispute, createSupportTicket
-- Updated next.config.ts with security headers:
-  X-Frame-Options DENY, X-Content-Type-Options nosniff,
-  Referrer-Policy strict-origin-when-cross-origin,
-  Permissions-Policy, HSTS in production
-- Migration 0017_audit_log_insert.sql:
-  log_audit(action, target_type, target_id, metadata) security definer
-- Created src/lib/security/audit.ts: logAudit wrapper
-- Added audit logs to booking_created, otp_verify_failed, rate_limit_exceeded
-- Created docs/SECURITY_CHECKLIST.md:
-  - comprehensive status of all security controls
-  - lists production blockers honestly
-- Tested:
-  - Zod rejects invalid input with clear messages
-  - rate limiting blocks after threshold with retry time
-  - security headers present in responses
-  - audit logs record sensitive actions
-  - rate_limit_exceeded logged
+## Part 29 — PWA — DONE
+- Created src/app/manifest.ts (Next.js generates /manifest.webmanifest):
+  name, short_name, description, start_url, display: standalone,
+  theme_color #2f7bf6, background_color #ffffff, lang en-IN,
+  two SVG icons (any + maskable)
+- Created public/icons/icon.svg and public/icons/icon-maskable.svg
+- Created src/app/offline/page.tsx (friendly offline fallback)
+- Created public/sw.js:
+  - caches /offline and / on install
+  - skips non-GET, cross-origin, /api/, and /_next/ requests
+  - navigation requests network-first, offline fallback on failure
+- Created src/components/pwa/ServiceWorkerRegister.tsx:
+  registers /sw.js after page load, production only
+- Updated src/app/layout.tsx:
+  - metadata.icons (icon + apple)
+  - metadata.appleWebApp (capable, statusBarStyle, title)
+  - viewport.themeColor #2f7bf6
+  - mounted ServiceWorkerRegister in body
+- Tested in production (npm run build && npm start):
+  - DevTools → Application → Manifest shows the manifest
+  - DevTools → Application → Service Workers shows /sw.js activated
+  - Offline toggle → navigation shows /offline page
+  - Install app → opens in standalone window
+  - Dev mode does not register SW (no stale-cache issues)
+- Smoke tests still pass 13/13
 - Committed and pushed
 
-## Part 28 — Next
-- Automated testing: Vitest unit tests for booking engine,
-  Zod schemas, pricing calculation, transitions
-- Playwright E2E for booking lifecycle
+## Part 30 — Next
+- Deployment to free-tier hosting (Vercel)
+- Production environment variables
+- Production Supabase redirect URLs
+- Custom production build verification
