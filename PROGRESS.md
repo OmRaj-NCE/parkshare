@@ -1,46 +1,37 @@
 # ParkShare Progress
 
-## Part 1–22 — DONE
+## Part 1–23 — DONE
 
-## Part 23 — Dispute management — DONE
-- Migration 0012_dispute_functions.sql:
-  - updated record_test_refund to allow admin
-  - added policy disputes_customer_view_own_booking
-    (customer sees any dispute on their own booking)
-  - added open_dispute(p_booking_id, p_dispute_type, p_description)
-    security definer: customer or host opens a dispute,
-    booking confirmed/checked_in -> disputed,
-    booking completed stays completed,
-    blocks duplicate open disputes
-  - added resolve_dispute(p_dispute_id, p_outcome, p_resolution_notes)
-    security definer: admin only,
-    outcomes: refund_customer / release_to_host / reject_dispute,
-    refund_customer records refund and cancels disputed booking,
-    other outcomes complete disputed booking,
-    logs dispute_resolved event
-- Created src/lib/dispute/actions.ts:
-  openDispute, resolveDispute (RPC wrappers)
-- Created shared DisputeSection component:
-  - shows existing disputes with type, status, description, resolution notes
-  - open dispute form when eligible
-- Added DisputeSection to customer and host booking detail pages
-- Created admin disputes pages:
-  /admin/disputes (list)
-  /admin/disputes/[id] (detail with ResolveDisputeForm)
-- Added Disputes link to /admin placeholder page
-- Updated timeline labels (disputed, dispute_resolved)
+## Part 24 — Commercial operator dashboard — DONE
+- Migration 0013_operator_functions.sql:
+  - user_operator_id() helper (owner or staff operator id)
+  - can_verify_booking(p_booking_id) helper (host OR operator staff)
+  - verify_booking_code updated to use can_verify_booking
+    and records verified_by ('host' or 'operator_staff')
+  - RLS: operator staff can view facilities, facility_slots,
+    and bookings on their operator's spaces
+- Created src/lib/operator/context.ts: getOperatorContext()
+  (returns operator + isOwner + permissionLevel, or null)
+- Created src/lib/operator/actions.ts:
+  createOperator, createFacility, updateFacility,
+  createFacilitySlot, deleteFacilitySlot,
+  addStaff, removeStaff
+- Created operator layout with sidebar and requireRole('operator')
+- Created /operator overview (shows onboarding form if no operator)
+- Created /operator/facilities list, /new, /[id] with SlotManager
+- Created /operator/staff with StaffManager (add by UUID, remove)
+- Created /operator/bookings list and /[id] detail with VerifyCodeForm
+- Created /operator/revenue with completed/pending/total stats
+- Updated Navbar (already had Operator link from Part 10)
 - Tested:
-  - customer opens dispute on confirmed booking -> booking becomes disputed
-  - admin resolves with refund_customer -> payment refunded, booking cancelled
-  - admin resolves with release_to_host -> booking completed
-  - duplicate open dispute blocked
-  - completed booking can be disputed (stays completed)
-  - dispute visibility by role
-  - timeline shows dispute events
+  - become operator, see overview
+  - create facility, add/remove slots, duplicate slot rejected
+  - add/remove staff, staff sees operator dashboard
+  - staff verifies entry code -> checked_in, exit code -> completed
+  - operator revenue updates on completed bookings
 - Committed and pushed
 
-## Part 24 — Next
-- Commercial operator dashboard: facilities, slots, staff
-- Operator staff can verify entry/exit codes (extend verify_booking_code)
-- Operator booking overview
-- Revenue reporting per facility
+## Part 25 — Next
+- Full admin dashboard: users, hosts, listings, operators,
+  payments, payouts, refunds, OTP audit logs, coupons,
+  notifications, support tickets, analytics, settings
