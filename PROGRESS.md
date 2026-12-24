@@ -1,45 +1,46 @@
 # ParkShare Progress
 
-## Part 1–21 — DONE
+## Part 1–22 — DONE
 
-## Part 22 — Entry and exit verification — DONE
-- Migration 0011_otp_functions.sql:
-  - generate_booking_code(p_booking_id, p_purpose) security definer
-    - checks customer owns booking and status is eligible
-    - invalidates old active code
-    - generates 6-digit code, stores SHA-256 hash with booking-id salt
-    - returns plain code once to caller
-  - verify_booking_code(p_booking_id, p_purpose, p_code) security definer
-    - checks caller is host of the space
-    - checks active session exists, not expired, attempts < max
-    - compares hash; increments attempt_count on mismatch
-    - on match: marks session used, moves booking status
-      (confirmed->checked_in for entry, checked_in->completed for exit)
-    - logs booking_event
-- Created src/lib/booking/otp-actions.ts:
-  generateBookingCode, verifyBookingCode (thin RPC wrappers)
-- Created BookingCodes component for customer booking detail:
-  - Show/Regenerate entry code (confirmed) and exit code (checked_in)
-  - displays code with expiry time
-- Created VerifyCodeForm component for host booking detail:
-  - 6-digit numeric input, verify button
-  - purpose derived from booking status
-- Added Verification codes card to customer booking detail
-- Added Verify code card to host booking detail
-- Updated BookingTimeline labels (payment_failed added)
+## Part 23 — Dispute management — DONE
+- Migration 0012_dispute_functions.sql:
+  - updated record_test_refund to allow admin
+  - added policy disputes_customer_view_own_booking
+    (customer sees any dispute on their own booking)
+  - added open_dispute(p_booking_id, p_dispute_type, p_description)
+    security definer: customer or host opens a dispute,
+    booking confirmed/checked_in -> disputed,
+    booking completed stays completed,
+    blocks duplicate open disputes
+  - added resolve_dispute(p_dispute_id, p_outcome, p_resolution_notes)
+    security definer: admin only,
+    outcomes: refund_customer / release_to_host / reject_dispute,
+    refund_customer records refund and cancels disputed booking,
+    other outcomes complete disputed booking,
+    logs dispute_resolved event
+- Created src/lib/dispute/actions.ts:
+  openDispute, resolveDispute (RPC wrappers)
+- Created shared DisputeSection component:
+  - shows existing disputes with type, status, description, resolution notes
+  - open dispute form when eligible
+- Added DisputeSection to customer and host booking detail pages
+- Created admin disputes pages:
+  /admin/disputes (list)
+  /admin/disputes/[id] (detail with ResolveDisputeForm)
+- Added Disputes link to /admin placeholder page
+- Updated timeline labels (disputed, dispute_resolved)
 - Tested:
-  - customer generates entry code, host verifies -> checked_in
-  - customer generates exit code, host verifies -> completed
-  - wrong code rejected, attempt_count increments, lockout at 5
-  - expired code rejected
-  - regeneration invalidates previous code
-  - single-use: verified code cannot be reused
-  - unauthorized user cannot verify
-  - timeline shows checked_in and checked_out events
+  - customer opens dispute on confirmed booking -> booking becomes disputed
+  - admin resolves with refund_customer -> payment refunded, booking cancelled
+  - admin resolves with release_to_host -> booking completed
+  - duplicate open dispute blocked
+  - completed booking can be disputed (stays completed)
+  - dispute visibility by role
+  - timeline shows dispute events
 - Committed and pushed
 
-## Part 23 — Next
-- Dispute management: customer/host can open a dispute on a booking
-- Admin dispute review UI (or placeholder)
-- Dispute notes, status transitions
-- Refund handling for disputes
+## Part 24 — Next
+- Commercial operator dashboard: facilities, slots, staff
+- Operator staff can verify entry/exit codes (extend verify_booking_code)
+- Operator booking overview
+- Revenue reporting per facility
