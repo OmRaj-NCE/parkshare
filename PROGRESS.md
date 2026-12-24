@@ -1,44 +1,43 @@
 # ParkShare Progress
 
-## Part 1–24 — DONE
+## Part 1–25 — DONE
 
-## Part 25 — Admin dashboard — DONE
-- Migration 0014_admin_functions.sql:
-  - RLS policies: operators_admin_all, facilities_admin_all,
-    facility_slots_admin_all, vehicles_admin_select, parking_photos_admin_all
-  - admin_list_users() security definer: returns id, email, full_name, phone, roles
-  - admin_set_role(user_id, role, grant): grant/revoke role, prevents
-    self-admin-revoke and last-admin-revoke, logs to audit_logs
-  - admin_verify_operator(operator_id, status)
-  - admin_verify_facility(facility_id, status)
-  - admin_set_listing_status(space_id, status, reason)
-- Created admin layout with sidebar (Overview, Users, Listings, Operators,
-  Bookings, Payments, Disputes, Support tickets, Audit logs, Settings)
-- Replaced /admin placeholder with real overview:
-  users, hosts, operators, active listings, bookings, completed bookings,
-  gross booking value, platform commission, host earnings, open disputes,
-  open support tickets, quick links
-- Created /admin/users with RoleManager (grant/revoke host/operator/admin)
-- Created /admin/listings with per-listing pause/reject/activate buttons
-- Created /admin/operators with operator and facility verify/reject buttons
-- Created /admin/bookings (recent 200 with customer and value breakdown)
-- Created /admin/payments (recent 200 with status and gateway)
-- Created /admin/audit-logs (recent 200 admin actions)
-- Created /admin/settings (commission, hold, OTP expiry, cancellation window)
-- Created /admin/support-tickets (recent 100, view only)
-- Created src/lib/admin/actions.ts and src/lib/admin/settings-actions.ts
+## Part 26 — Notifications and support tickets — DONE
+- Migration 0015_notifications_trigger.sql:
+  - tightened booking_events_insert policy to customer/host/admin
+  - notify_booking_event() trigger on booking_events insert
+    - maps event_type to notification type, title, body, recipients
+    - notifies host on created; customer on approved/rejected/expired
+    - notifies both on confirmed, disputed, dispute_resolved
+    - notifies customer on checked_in/checked_out/payment_failed
+    - notifies other party on cancelled (based on actor)
+    - security definer so notification insert bypasses RLS
+- Created src/lib/notifications/actions.ts:
+  markNotificationRead, markAllNotificationsRead
+- Created /notifications page (shared for all authenticated users)
+- Created NotificationList component (client):
+  - unread summary, mark one read, mark all read
+  - new badge on unread notifications
+- Updated Navbar: notification link with unread count badge
+- Created src/lib/support/actions.ts:
+  createSupportTicket, updateSupportTicket (admin)
+- Created /customer/support page:
+  - SupportTicketForm (subject, description, priority)
+  - list of customer's tickets with status and priority badges
+- Added Support to customer sidebar
+- Created /admin/support-tickets/[id] detail page with TicketUpdateForm
+  (status, priority, assigned_to)
+- Linked admin support tickets list to detail page
 - Tested:
-  - overview analytics load with real data
-  - all sidebar links work
-  - role grant/revoke works, self-admin-revoke blocked
-  - listing pause/reject/activate works
-  - operator/facility verify works
-  - bookings/payments/audit-logs/settings/support-tickets display
-  - non-admin blocked from /admin
+  - booking lifecycle creates notifications for correct recipients
+  - navbar badge shows unread count
+  - notification page mark one / mark all read works
+  - customer creates support ticket
+  - admin updates ticket status and priority
+  - RLS hides tickets from other customers
 - Committed and pushed
 
-## Part 26 — Next
-- Notifications: in-app notifications for booking events
-- Customer support ticket creation form
-- Support ticket management by admin (status updates)
-- Notification bell/indicator in navbar
+## Part 27 — Next
+- Security hardening: input validation with Zod, rate limiting,
+  CSRF protection, security headers, audit log expansion
+- Security checklist document
